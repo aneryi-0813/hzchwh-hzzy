@@ -1,0 +1,17 @@
+{
+  "name": "huzhou-tea-culture-knowledge-graph",
+  "version": "1.0.0",
+  "description": "湖州茶文化知识图谱系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["tea", "huzhou", "knowledge-graph"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}

@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>非遗茗典 - 湖州茶文化</title>
+  <script src="https://map.qq.com/api/js?v=2.exp&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Microsoft YaHei', sans-serif; background:#F5F7F3; }
+    
+    .navbar { background:#6B8A6B; padding:15px 0; position:fixed; top:0; width:100%; z-index:100; }
+    .navbar .container { max-width:1400px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; }
+    .navbar .logo { font-size:24px; color:white; font-weight:bold; }
+    .navbar .nav-links { list-style:none; display:flex; gap:30px; }
+    .navbar .nav-links a { color:white; text-decoration:none; font-size:15px; }
+    .navbar .nav-links a.active { border-bottom:2px solid white; padding-bottom:3px; }
+
+    .content { max-width:1400px; margin:0 auto; padding:100px 20px 50px; }
+
+    h1 { color:#6B8A6B; margin-bottom:30px; font-size:36px; text-align:center; }
+    
+    .tea-category { margin-bottom:60px; }
+    .category-header { 
+      background:linear-gradient(135deg, #6B8A6B 0%, #8FA88F 100%); 
+      color:white; 
+      padding:25px 30px; 
+      border-radius:12px; 
+      margin-bottom:25px;
+    }
+    .category-header h2 { font-size:28px; margin-bottom:15px; display:flex; align-items:center; gap:10px; }
+    .category-header p { opacity:0.95; font-size:15px; line-height:1.6; }
+
+    .sub-nav { display:flex; gap:10px; margin-bottom:25px; flex-wrap:wrap; }
+    .sub-nav-btn { 
+      padding:10px 24px; 
+      border:none; 
+      background:#E8F0E8; 
+      color:#6B8A6B; 
+      border-radius:25px; 
+      cursor:pointer; 
+      font-size:14px;
+      transition:all 0.3s;
+    }
+    .sub-nav-btn:hover { background:#D0E0D0; }
+    .sub-nav-btn.active { background:#6B8A6B; color:white; }
+
+    .card-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:25px; }
+    
+    .info-card { 
+      background:white; 
+      border-radius:12px; 
+      overflow:hidden; 
+      box-shadow:0 4px 15px rgba(0,0,0,0.08); 
+      transition:all 0.3s;
+      cursor:pointer;
+    }
+    .info-card:hover { transform:translateY(-6px); box-shadow:0 8px 25px rgba(0,0,0,0.12); }
+    .info-card img { width:100%; height:200px; object-fit:cover; }
+    .info-card .card-body { padding:22px; }
+    .info-card h3 { color:#6B8A6B; margin-bottom:12px; font-size:20px; }
+    .info-card p { color:#666; line-height:1.6; font-size:14px; margin-bottom:15px; }
+    .info-card .tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .info-card .tag { padding:4px 12px; background:#E8F0E8; color:#6B8A6B; border-radius:15px; font-size:12px; }
+
+    .detail-overlay { 
+      display:none; 
+      position:fixed; 
+      top:0; 
+      left:0; 
+      width:100%; 
+      height:100%; 
+      background:rgba(0,0,0,0.7); 
+      z-index:1000; 
+      overflow:auto;
+    }
+    .detail-overlay.active { display:flex; justify-content:center; align-items:flex-start; padding:50px 20px; }
+    .detail-modal { 
+      background:white; 
+      border-radius:16px; 
+      max-width:900px; 
+      width:100%; 
+      max-height:90vh;
+      overflow:auto;
+      position:relative;
+    }
+    .modal-close { 
+      position:absolute; 
+      top:20px; 
+      right:20px; 
+      width:40px; 
+      height:40px; 
+      border:none; 
+      background:#F0F0F0; 
+      border-radius:50%; 
+      cursor:pointer; 
+      font-size:20px;
+      color:#666;
+      z-index:10;
+    }
+    .modal-close:hover { background:#E0E0E0; }
+    .modal-header { position:relative; }
+    .modal-header img { width:100%; height:300px; object-fit:cover; }
+    .modal-header .header-overlay { 
+      position:absolute; 
+      bottom:0; 
+      left:0; 
+      right:0; 
+      background:linear-gradient(transparent, rgba(0,0,0,0.7)); 
+      padding:40px 30px 25px;
+      color:white;
+    }
+    .modal-header h2 { font-size:28px; margin-bottom:8px; }
+    .modal-header .subtitle { opacity:0.9; font-size:14px; }
+    .modal-body { padding:30px; }
+    .modal-body .section-title { 
+      color:#6B8A6B; 
+      font-size:18px; 
+      margin:25px 0 15px; 
+      padding-bottom:10px; 
+      border-bottom:2px solid #E8F0E8;
+    }
+    .modal-body .section-title:first-child { margin-top:0; }
+    .modal-body p { color:#555; line-height:1.8; font-size:15px; margin-bottom:15px; }
+    .modal-body .quote-box { 
+      background:#F8FAF8; 
+      border-left:4px solid #6B8A6B; 
+      padding:15px 20px; 
+      margin:20px 0;
+      font-style:italic;
+      color:#555;
+    }
+    .modal-body .quote-box .source { text-align:right; font-style:normal; color:#888; font-size:13px; margin-top:10px; }
+    .process-steps { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:15px; }
+    .process-step { 
+      background:#F8FAF8; 
+      border-radius:10px; 
+      padding:20px; 
+      text-align:center;
+    }
+    .process-step .step-num { 
+      width:36px; 
+      height:36px; 
+      background:#6B8A6B; 
+      color:white; 
+      border-radius:50%; 
+      display:flex; 
+      justify-content:center; 
+      align-items:center; 
+      margin:0 auto 12px;
+      font-weight:bold;
+    }
+    .process-step .step-name { color:#6B8A6B; font-weight:bold; font-size:14px; }
+    .process-step .step-desc { color:#888; font-size:12px; margin-top:8px; }
+
+    .compare-table { width:100%; border-collapse:collapse; margin:20px 0; }
+    .compare-table th, .compare-table td { 
+      border:1px solid #E8F0E8; 
+      padding:12px; 
+      text-align:left;
+    }
+    .compare-table th { background:#E8F0E8; color:#6B8A6B; font-weight:bold; }
+    .compare-table tr:nth-child(even) { background:#FAFAFA; }
+
+    .timeline { position:relative; padding-left:40px; margin:20px 0; }
+    .timeline::before { 
+      content:''; 
+      position:absolute; 
+      left:15px; 
+      top:0; 
+      bottom:0; 
+      width:2px; 
+      background:#E8F0E8;
+    }
+    .timeline-item { position:relative; margin-bottom:25px; }
+    .timeline-item::before { 
+      content:''; 
+      position:absolute; 
+      left:-35px; 
+      top:5px; 
+      width:16px; 
+      height:16px; 
+      background:#6B8A6B; 
+      border-radius:50%;
+    }
+    .timeline-item .year { color:#6B8A6B; font-weight:bold; font-size:16px; }
+    .timeline-item .event { color:#555; margin-top:5px; font-size:14px; }
+
+    .map-section { background:#F8FAF8; border-radius:12px; padding:25px; }
+    .map-points { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px; }
+    .map-point { 
+      background:white; 
+      border-radius:10px; 
+      padding:20px; 
+      border-left:4px solid #6B8A6B;
+    }
+    .map-point h4 { color:#6B8A6B; margin-bottom:8px; }
+    .map-point p { color:#666; font-size:13px; line-height:1.5; }
+    .map-point .link { color:#6B8A6B; font-size:13px; margin-top:10px; display:block; cursor:pointer; }
+    .map-point .link:hover { text-decoration:underline; }
+
+    .scholar-card { 
+      background:#F8FAF8; 
+      border-radius:10px; 
+      padding:20px; 
+      margin-bottom:15px;
+      display:flex;
+      gap:20px;
+    }
+    .scholar-card .avatar { 
+      width:80px; 
+      height:80px; 
+      background:#6B8A6B; 
+      border-radius:50%; 
+      flex-shrink:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:white;
+      font-size:24px;
+      font-weight:bold;
+    }
+    .scholar-card .info { flex:1; }
+    .scholar-card .info h4 { color:#6B8A6B; margin-bottom:5px; }
+    .scholar-card .info .title { color:#888; font-size:13px; margin-bottom:8px; }
+    .scholar-card .info p { color:#555; font-size:14px; line-height:1.5; }
+
+    .knowledge-graph { background:#F8FAF8; border-radius:12px; padding:25px; }
+    .graph-node { 
+      background:white; 
+      border-radius:10px; 
+      padding:15px; 
+      display:inline-block;
+      margin:10px;
+      border:2px solid #6B8A6B;
+    }
+    .graph-node h5 { color:#6B8A6B; margin-bottom:5px; }
+    .graph-node p { color:#666; font-size:12px; }
+    .graph-relation { text-align:center; color:#888; font-size:13px; padding:5px 0; }
+
+    .doc-card { 
+      background:white; 
+      border-radius:10px; 
+      padding:20px; 
+      margin-bottom:15px;
+      border-left:4px solid #6B8A6B;
+    }
+    .doc-card h4 { color:#6B8A6B; margin-bottom:10px; }
+    .doc-card .doc-content { background:#FAFAFA; padding:15px; border-radius:8px; font-size:14px; line-height:1.8; color:#555; }
+    .doc-card .doc-note { color:#888; font-size:12px; margin-top:10px; }
+    .doc-card .doc-terms { margin-top:12px; }
+    .doc-card .term { 
+      display:inline-block; 
+      background:#E8F0E8; 
+      padding:4px 10px; 
+      border-radius:8px; 
+      margin-right:8px;
+      font-size:12px;
+      color:#6B8A6B;
+      cursor:help;
+    }
+
+    .map-modal-overlay { 
+      display:none; 
+      position:fixed; 
+      top:0; 
+      left:0; 
+      width:100%; 
+      height:100%; 
+      background:rgba(0,0,0,0.7); 
+      z-index:2000; 
+      overflow:auto;
+    }
+    .map-modal-overlay.active { display:flex; justify-content:center; align-items:flex-start; padding:50px 20px; }
+    .map-modal { 
+      background:white; 
+      border-radius:16px; 
+      max-width:900px; 
+      width:100%; 
+      max-height:90vh;
+      overflow:auto;
+      position:relative;
+    }
+    .map-modal-close { 
+      position:absolute; 
+      top:15px; 
+      right:15px; 
+      width:36px; 
+      height:36px; 
+      border:none; 
+      background:#F0F0F0; 
+      border-radius:50%; 
+      cursor:pointer; 
+      font-size:18px;
+      color:#666;
+      z-index:10;
+    }
+    .map-modal-close:hover { background:#E0E0E0; }
+    .map-modal-header { 
+      background:linear-gradient(135deg, #6B8A6B 0%, #8FA88F 100%); 
+      color:white; 
+      padding:25px 30px;
+    }
+    .map-modal-header h3 { font-size:24px; margin-bottom:8px; }
+    .map-modal-header .location { opacity:0.9; font-size:14px; }
+    .map-modal-body { padding:25px; }
+    .map-modal-body .description { color:#555; line-height:1.7; margin-bottom:25px; }
+    .map-container { 
+      width:100%; 
+      height:350px; 
+      border-radius:10px; 
+      overflow:hidden; 
+      border:1px solid #E8F0E8;
+    }
+    .map-container iframe { width:100%; height:100%; border:none; }
+
+    @media (max-width:768px) {
+      .navbar .nav-links { gap:15px; font-size:13px; }
+      .category-header h2 { font-size:22px; }
+      .card-grid { grid-template-columns:1fr; }
+      .modal-header img { height:200px; }
+      .scholar-card { flex-direction:column; }
+      .map-container { height:250px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="container">
+      <div class="logo">湖州茶文化</div>
+      <ul class="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="resource.html">资源中心</a></li>
+        <li><a href="heritage.html" class="active">非遗茗典</a></li>
+        <li><a href="culture.html">文化印记</a></li>
+        <li><a href="knowledge.html">知识图谱</a></li>
+        <li><a href="ai.html">AI问答</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content">
+    <h1>非遗茗典</h1>
+
+    <div class="tea-category">
+      <div class="category-header">
+        <h2>🍵 安吉白茶</h2>
+        <p>安吉白茶是一种珍罕的白化茶种，其制作技艺融合传统与现代工艺，2011年列入浙江省非物质文化遗产名录。产区形成了独特的茶文化习俗，每年春季的"白茶开采节"吸引众多游客。</p>
+      </div>
+
+      <div class="sub-nav">
+        <button class="sub-nav-btn active" data-category="anji" data-tab="skill">技艺传承</button>
+        <button class="sub-nav-btn" data-category="anji" data-tab="literature">文献记载</button>
+        <button class="sub-nav-btn" data-category="anji" data-tab="custom">习俗活动</button>
+        <button class="sub-nav-btn" data-category="anji" data-tab="inheritor">传承人</button>
+      </div>
+
+      <div class="card-grid" id="anji-content">
+        <div class="info-card" data-detail="anji-skill">
+          <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="安吉白茶制作技艺">
+          <div class="card-body">
+            <h3>制作技艺全流程</h3>
+            <p>安吉白茶制作技艺包括摊青、杀青、理条、烘干等核心工序，每一步都精益求精，确保茶叶品质。</p>
+            <div class="tags">
+              <span class="tag">摊青</span>
+              <span class="tag">杀青</span>
+              <span class="tag">理条</span>
+              <span class="tag">烘干</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="anji-literature">
+          <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="茶经记载">
+          <div class="card-body">
+            <h3>古籍文献记载</h3>
+            <p>安吉白茶的历史可追溯至宋代，地方志和茶学著作中多有记载，是中国茶文化的重要组成部分。</p>
+            <div class="tags">
+              <span class="tag">茶经</span>
+              <span class="tag">方志</span>
+              <span class="tag">茶录</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="anji-custom">
+          <img src="db-static-base-archive/kdsks_1/溪龙黄杜金叶子景区.png" alt="白茶开采仪式">
+          <div class="card-body">
+            <h3>白茶开采仪式</h3>
+            <p>每年春季举行的白茶开采仪式是安吉重要的民俗活动，展现了当地独特的茶文化习俗。</p>
+            <div class="tags">
+              <span class="tag">开采节</span>
+              <span class="tag">民俗</span>
+              <span class="tag">仪式</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="anji-inheritor">
+          <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="非遗传承人">
+          <div class="card-body">
+            <h3>非遗传承人</h3>
+            <p>陈守彬等国家级传承人致力于安吉白茶制作技艺的传承与创新，培养新一代制茶大师。</p>
+            <div class="tags">
+              <span class="tag">国家级</span>
+              <span class="tag">传承</span>
+              <span class="tag">技艺</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tea-category">
+      <div class="category-header">
+        <h2>🌿 长兴紫笋茶</h2>
+        <p>顾渚紫笋茶产于长兴顾渚山，自唐代起即为贡茶，2008年列入国家级非物质文化遗产名录。其制作技艺传承千年，紫笋茶色泽翠绿、银毫显露、香气馥郁、滋味鲜爽。</p>
+      </div>
+
+      <div class="sub-nav">
+        <button class="sub-nav-btn active" data-category="zisun" data-tab="skill">技艺传承</button>
+        <button class="sub-nav-btn" data-category="zisun" data-tab="literature">文献记载</button>
+        <button class="sub-nav-btn" data-category="zisun" data-tab="custom">习俗活动</button>
+        <button class="sub-nav-btn" data-category="zisun" data-tab="inheritor">传承人</button>
+      </div>
+
+      <div class="card-grid" id="zisun-content">
+        <div class="info-card" data-detail="zisun-skill">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶制作技艺">
+          <div class="card-body">
+            <h3>14道传统工序</h3>
+            <p>紫笋茶制作包含采摘、摊青、杀青、揉捻等14道传统工序，工艺繁复，技艺精湛。</p>
+            <div class="tags">
+              <span class="tag">14道工序</span>
+              <span class="tag">传统工艺</span>
+              <span class="tag">贡茶</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="zisun-literature">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="茶经与紫笋茶">
+          <div class="card-body">
+            <h3>茶经与紫笋茶</h3>
+            <p>陆羽《茶经》对紫笋茶有详细记载，顾渚山是《茶经》成书之地，紫笋茶是茶圣推崇的名茶。</p>
+            <div class="tags">
+              <span class="tag">茶经</span>
+              <span class="tag">陆羽</span>
+              <span class="tag">贡茶</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="zisun-custom">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="贡茶礼俗">
+          <div class="card-body">
+            <h3>唐代贡茶礼俗</h3>
+            <p>紫笋茶自唐大历五年起成为皇家贡茶，形成了独特的贡茶礼俗和祭茶仪式。</p>
+            <div class="tags">
+              <span class="tag">唐代</span>
+              <span class="tag">贡茶</span>
+              <span class="tag">礼俗</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="zisun-inheritor">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶传承人">
+          <div class="card-body">
+            <h3>非遗传承人</h3>
+            <p>郑福年等国家级传承人守护紫笋茶传统制作技艺，复原唐代饼茶与明代蒸青散茶工艺。</p>
+            <div class="tags">
+              <span class="tag">国家级</span>
+              <span class="tag">传承</span>
+              <span class="tag">工艺复原</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tea-category">
+      <div class="category-header">
+        <h2>📚 茶文献库</h2>
+        <p>收录湖州本地茶相关古籍文献，提供原文阅读、简体对照、术语注释等功能，让珍贵茶文化遗产数字化传承。</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="info-card" data-detail="doc-tea">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="茶经">
+          <div class="card-body">
+            <h3>《茶经》</h3>
+            <p>世界第一部茶学专著，陆羽在湖州撰写，系统阐述了茶的起源、制作、品饮等知识。</p>
+            <div class="tags">
+              <span class="tag">唐代</span>
+              <span class="tag">陆羽</span>
+              <span class="tag">茶学经典</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="doc-moganshan">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="莫干山志十三卷">
+          <div class="card-body">
+            <h3>莫干山志十三卷</h3>
+            <p>记录莫干山历史地理、风土人情的珍贵地方志文献。</p>
+            <div class="tags">
+              <span class="tag">方志</span>
+              <span class="tag">莫干山</span>
+              <span class="tag">地理</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="doc-donglin">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="東林山志二十四卷首一卷">
+          <div class="card-body">
+            <h3>東林山志二十四卷首一卷</h3>
+            <p>记载东林山历史文化、寺庙建筑的古籍文献。</p>
+            <div class="tags">
+              <span class="tag">山志</span>
+              <span class="tag">东林山</span>
+              <span class="tag">文化</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="doc-deqing">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="德清县新志十四卷">
+          <div class="card-body">
+            <h3>德清县新志十四卷</h3>
+            <p>德清县地方志，记载德清历史沿革、社会经济、文化教育等内容。</p>
+            <div class="tags">
+              <span class="tag">方志</span>
+              <span class="tag">德清</span>
+              <span class="tag">历史</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="doc-shichao">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="十八家詩鈔二十八卷">
+          <div class="card-body">
+            <h3>十八家詩鈔二十八卷</h3>
+            <p>清代曾国藩编选的中国古代诗歌选集。</p>
+            <div class="tags">
+              <span class="tag">诗歌</span>
+              <span class="tag">文学</span>
+              <span class="tag">选集</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card" data-detail="doc-nongzheng">
+          <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="農政全書六十卷">
+          <div class="card-body">
+            <h3>農政全書六十卷</h3>
+            <p>明代徐光启编纂的农业科学巨著，总结了中国古代农业生产经验。</p>
+            <div class="tags">
+              <span class="tag">农业</span>
+              <span class="tag">科技</span>
+              <span class="tag">古籍</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tea-category">
+      <div class="category-header">
+        <h2>🗺️ 茶旅地图</h2>
+        <p>结合湖州本地资源，标注大唐贡茶院、安吉白茶祖庭、宋茗茶博园等点位，附上景点介绍与VR全景链接。</p>
+      </div>
+
+      <div class="map-section">
+        <div class="map-points">
+          <div class="map-point" data-map="gongchayuan" style="cursor:pointer;">
+            <h4>大唐贡茶院</h4>
+            <p>唐代皇家贡茶院遗址，现为茶文化主题景区，展示贡茶历史与紫笋茶制作技艺。</p>
+            <span class="link">📍 长兴县顾渚山</span>
+          </div>
+          <div class="map-point" data-map="baituazuting" style="cursor:pointer;">
+            <h4>安吉白茶祖庭</h4>
+            <p>安吉白茶发源地，拥有千年古茶树，是白茶文化的重要圣地。</p>
+            <span class="link">📍 安吉县天荒坪镇</span>
+          </div>
+          <div class="map-point" data-map="songming" style="cursor:pointer;">
+            <h4>宋茗茶博园</h4>
+            <p>集白茶种植、加工、展示于一体的现代化茶博园，提供采茶、制茶体验。</p>
+            <span class="link">📍 安吉县溪龙乡</span>
+          </div>
+          <div class="map-point" data-map="miaoxisi" style="cursor:pointer;">
+            <h4>杼山妙喜寺</h4>
+            <p>陆羽编撰《茶经》的地方，是茶文化朝圣之地，保留有陆羽相关遗迹。</p>
+            <span class="link">📍 湖州市吴兴区</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-overlay" id="detailOverlay">
+    <div class="detail-modal" id="detailModal">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-header">
+        <img src="" id="modalImage" alt="">
+        <div class="header-overlay">
+          <h2 id="modalTitle"></h2>
+          <div class="subtitle" id="modalSubtitle"></div>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="map-modal-overlay" id="mapModalOverlay">
+    <div class="map-modal" id="mapModal">
+      <button class="map-modal-close" id="mapModalClose">×</button>
+      <div class="map-modal-header">
+        <h3 id="mapModalTitle">大唐贡茶院</h3>
+        <div class="location" id="mapModalLocation">📍 长兴县顾渚山</div>
+      </div>
+      <div class="map-modal-body">
+        <div class="description" id="mapModalDescription">唐代皇家贡茶院遗址，现为茶文化主题景区，展示贡茶历史与紫笋茶制作技艺。</div>
+        <div class="map-container" id="mapContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const detailData = {
+      'anji-skill': {
+        title: '安吉白茶制作技艺',
+        subtitle: '工序分步展示',
+        image: 'db-static-base-archive/kdsks_1/安吉宋茗茶博园.png',
+        content: `
+          <div class="section-title">📝 工序流程</div>
+          <div class="process-steps">
+            <div class="process-step"><div class="step-num">1</div><div class="step-name">采摘</div><div class="step-desc">春季嫩芽</div></div>
+            <div class="process-step"><div class="step-num">2</div><div class="step-name">摊青</div><div class="step-desc">自然萎凋</div></div>
+            <div class="process-step"><div class="step-num">3</div><div class="step-name">杀青</div><div class="step-desc">高温固色</div></div>
+            <div class="process-step"><div class="step-num">4</div><div class="step-name">理条</div><div class="step-desc">塑形提香</div></div>
+            <div class="process-step"><div class="step-num">5</div><div class="step-name">烘干</div><div class="step-desc">干燥成茶</div></div>
+          </div>
+
+          <div class="section-title">📖 文献记载</div>
+          <div class="quote-box">
+            "茶之出，在乎地，成在乎人。"
+            <div class="source">——《茶录》蔡襄</div>
+          </div>
+
+          <div class="section-title">⚙️ 工艺对比</div>
+          <table class="compare-table">
+            <tr><th>对比项</th><th>传统炭火杀青</th><th>现代温控杀青</th></tr>
+            <tr><td>温度控制</td><td>经验判断</td><td>精准温控</td></tr>
+            <tr><td>香气特点</td><td>炭火香浓郁</td><td>清香纯净</td></tr>
+            <tr><td>产量效率</td><td>较低</td><td>较高</td></tr>
+            <tr><td>品质稳定性</td><td>受人为影响</td><td>稳定一致</td></tr>
+          </table>
+        `
+      },
+      'anji-literature': {
+        title: '安吉白茶文献记载',
+        subtitle: '古籍与方志',
+        image: 'db-static-base-archive/kdsks_1/安吉宋茗茶博园.png',
+        content: `
+          <div class="doc-card">
+            <h4>《安吉县志》记载</h4>
+            <div class="doc-content">
+              "白茶，产天荒坪。其叶白如玉，清明前后采摘，焙而藏之，味极清醇。"
+            </div>
+            <div class="doc-note">—— 清代《安吉县志》</div>
+            <div class="doc-terms">
+              <span class="term" title="天荒坪：安吉县著名山峰，白茶发源地">天荒坪</span>
+              <span class="term" title="清明：节气名，白茶最佳采摘期">清明</span>
+            </div>
+          </div>
+
+          <div class="doc-card">
+            <h4>《茶经》关联记载</h4>
+            <div class="doc-content">
+              "茶之出，浙西以湖州上，常州次。湖州生长城县顾渚山谷，与峡州同。"
+            </div>
+            <div class="doc-note">—— 陆羽《茶经·八之出》</div>
+            <div class="doc-terms">
+              <span class="term" title="长城县：今长兴县，唐代湖州属县">长城县</span>
+              <span class="term" title="顾渚山谷：紫笋茶产地">顾渚山谷</span>
+            </div>
+          </div>
+
+          <div class="section-title">📊 知识图谱</div>
+          <div class="knowledge-graph">
+            <div style="text-align:center; padding:20px;">
+              <div class="graph-node"><h5>安吉白茶</h5><p>珍稀白化茶种</p></div>
+              <div class="graph-relation">产地</div>
+              <div class="graph-node"><h5>安吉县</h5><p>浙江湖州</p></div>
+              <div class="graph-relation">文献记载</div>
+              <div class="graph-node"><h5>县志</h5><p>清代典籍</p></div>
+            </div>
+          </div>
+        `
+      },
+      'anji-custom': {
+        title: '白茶开采仪式',
+        subtitle: '民俗活动',
+        image: 'db-static-base-archive/kdsks_1/溪龙黄杜金叶子景区.png',
+        content: `
+          <p>安吉白茶开采仪式是每年春季最重要的民俗活动，标志着新茶采摘季节的开始。仪式通常在白茶祖庭或主要茶园举行，包含祭茶、采茶、茶艺表演等环节。</p>
+
+          <div class="section-title">📅 历史时间线</div>
+          <div class="timeline">
+            <div class="timeline-item"><div class="year">1982年</div><div class="event">安吉白茶首次大规模种植推广</div></div>
+            <div class="timeline-item"><div class="year">2000年</div><div class="event">第一届白茶开采节举办</div></div>
+            <div class="timeline-item"><div class="year">2011年</div><div class="event">安吉白茶制作技艺列入省级非遗</div></div>
+            <div class="timeline-item"><div class="year">至今</div><div class="event">每年举办盛大开采仪式</div></div>
+          </div>
+
+          <div class="section-title">🎉 仪式流程</div>
+          <ol style="margin-left:20px; color:#555;">
+            <li><strong>祭茶仪式</strong>：向茶神敬献供品，祈求丰收</li>
+            <li><strong>开山采摘</strong>：由非遗传承人采摘第一篓新茶</li>
+            <li><strong>茶艺表演</strong>：展示白茶冲泡技艺</li>
+            <li><strong>品鉴交流</strong>：现场品鉴新茶，交流心得</li>
+          </ol>
+        `
+      },
+      'anji-inheritor': {
+        title: '安吉白茶非遗传承人',
+        subtitle: '国家级传承人',
+        image: 'db-static-base-archive/kdsks_1/安吉宋茗茶博园.png',
+        content: `
+          <div class="scholar-card">
+            <div class="avatar">陈</div>
+            <div class="info">
+              <h4>陈守彬</h4>
+              <div class="title">国家级非物质文化遗产传承人</div>
+              <p>安吉白茶手工炒制技艺代表性传承人，从事白茶制作40余年，对鲜叶选择、加工温度控制和审评有独特见解，培养了众多制茶技艺人才。</p>
+            </div>
+          </div>
+
+          <div class="section-title">📝 传承人手记</div>
+          <div class="quote-box">
+            "制茶如做人，要用心去感受每一片茶叶的变化。杀青时的温度、理条时的力度，都需要多年的经验积累。"
+            <div class="source">—— 陈守彬</div>
+          </div>
+
+          <div class="section-title">🌳 传承谱系</div>
+          <div style="background:#F8FAF8; padding:20px; border-radius:10px;">
+            <p><strong>第一代</strong>：陈守彬（国家级传承人）</p>
+            <p><strong>第二代</strong>：陈小明、李芳等（省级传承人）</p>
+            <p><strong>第三代</strong>：青年制茶师团队（市级传承人）</p>
+          </div>
+        `
+      },
+      'zisun-skill': {
+        title: '紫笋茶14道传统工序',
+        subtitle: '技艺全流程',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>紫笋茶制作技艺传承千年，包含14道传统工序，每一步都精益求精，确保贡茶品质。</p>
+
+          <div class="section-title">📝 14道工序详解</div>
+          <div class="process-steps">
+            <div class="process-step"><div class="step-num">1</div><div class="step-name">采摘</div><div class="step-desc">清明前嫩芽</div></div>
+            <div class="process-step"><div class="step-num">2</div><div class="step-name">摊青</div><div class="step-desc">自然萎凋</div></div>
+            <div class="process-step"><div class="step-num">3</div><div class="step-name">杀青</div><div class="step-desc">高温杀青</div></div>
+            <div class="process-step"><div class="step-num">4</div><div class="step-name">摊凉</div><div class="step-desc">散热降温</div></div>
+            <div class="process-step"><div class="step-num">5</div><div class="step-name">揉捻</div><div class="step-desc">塑形提香</div></div>
+            <div class="process-step"><div class="step-num">6</div><div class="step-name">初烘</div><div class="step-desc">初步干燥</div></div>
+            <div class="process-step"><div class="step-num">7</div><div class="step-name">摊回</div><div class="step-desc">水分平衡</div></div>
+            <div class="process-step"><div class="step-num">8</div><div class="step-name">复烘</div><div class="step-desc">二次烘干</div></div>
+            <div class="process-step"><div class="step-num">9</div><div class="step-name">分筛</div><div class="step-desc">分级筛选</div></div>
+            <div class="process-step"><div class="step-num">10</div><div class="step-name">风选</div><div class="step-desc">去杂提纯</div></div>
+            <div class="process-step"><div class="step-num">11</div><div class="step-name">拣剔</div><div class="step-desc">人工精选</div></div>
+            <div class="process-step"><div class="step-num">12</div><div class="step-name">复火</div><div class="step-desc">定香干燥</div></div>
+            <div class="process-step"><div class="step-num">13</div><div class="step-name">摊凉</div><div class="step-desc">冷却稳定</div></div>
+            <div class="process-step"><div class="step-num">14</div><div class="step-name">包装</div><div class="step-desc">成品封装</div></div>
+          </div>
+
+          <div class="section-title">📖 文献记载</div>
+          <div class="quote-box">
+            "紫笋者，盖紫色之嫩芽也。"
+            <div class="source">—— 唐·李肇《唐国史补》</div>
+          </div>
+        `
+      },
+      'zisun-literature': {
+        title: '茶经与紫笋茶',
+        subtitle: '文献渊源',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <div class="doc-card">
+            <h4>《茶经·八之出》</h4>
+            <div class="doc-content">
+              "湖州生长城县顾渚山谷，与峡州、光州同。生凤亭山、伏翼阁、飞云、曲水二寺、啄木岭，与寿州同。"
+            </div>
+            <div class="doc-note">—— 陆羽《茶经》</div>
+            <div class="doc-terms">
+              <span class="term" title="长城县：今长兴县">长城县</span>
+              <span class="term" title="顾渚山谷：紫笋茶核心产区">顾渚山谷</span>
+            </div>
+          </div>
+
+          <div class="doc-card">
+            <h4>《新唐书·地理志》</h4>
+            <div class="doc-content">
+              "湖州吴兴郡，土贡：紫笋茶、金沙泉。"
+            </div>
+            <div class="doc-note">—— 宋代官修史书</div>
+            <div class="doc-terms">
+              <span class="term" title="土贡：地方向朝廷进贡的特产">土贡</span>
+              <span class="term" title="金沙泉：顾渚山名泉，与紫笋茶并称">金沙泉</span>
+            </div>
+          </div>
+
+          <div class="section-title">📊 知识图谱</div>
+          <div class="knowledge-graph">
+            <div style="text-align:center; padding:20px;">
+              <div class="graph-node"><h5>陆羽</h5><p>茶圣</p></div>
+              <div class="graph-relation">编撰</div>
+              <div class="graph-node"><h5>茶经</h5><p>茶学经典</p></div>
+              <div class="graph-relation">记载</div>
+              <div class="graph-node"><h5>紫笋茶</h5><p>唐代贡茶</p></div>
+              <div class="graph-relation">产地</div>
+              <div class="graph-node"><h5>顾渚山</h5><p>长兴县</p></div>
+            </div>
+          </div>
+        `
+      },
+      'zisun-custom': {
+        title: '唐代贡茶礼俗',
+        subtitle: '祭茶仪式',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>紫笋茶自唐大历五年（770年）起成为皇家贡茶，形成了一套完整的贡茶礼俗，每年春季都要举行盛大的采茶和祭茶仪式。</p>
+
+          <div class="section-title">📅 历史时间线</div>
+          <div class="timeline">
+            <div class="timeline-item"><div class="year">770年</div><div class="event">唐大历五年，顾渚山建立贡茶院</div></div>
+            <div class="timeline-item"><div class="year">780年</div><div class="event">陆羽完成《茶经》</div></div>
+            <div class="timeline-item"><div class="year">宋代</div><div class="event">紫笋茶继续作为贡茶</div></div>
+            <div class="timeline-item"><div class="year">2008年</div><div class="event">紫笋茶制作技艺列入国家级非遗</div></div>
+          </div>
+
+          <div class="section-title">🏛️ 贡茶院遗址</div>
+          <p>大唐贡茶院遗址位于长兴顾渚山，是中国历史上第一座皇家贡茶院。现重建为茶文化主题景区，展示贡茶历史与紫笋茶制作技艺。</p>
+
+          <div class="section-title">🍵 紫笋茶宴</div>
+          <p>紫笋茶宴是长兴特色饮食文化，以紫笋茶为主题，将茶融入菜肴之中，形成独特的茶宴体系。茶宴讲究色、香、味、形俱佳，展现了茶与饮食的完美结合。</p>
+        `
+      },
+      'zisun-inheritor': {
+        title: '紫笋茶非遗传承人',
+        subtitle: '国家级传承人',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <div class="scholar-card">
+            <div class="avatar">郑</div>
+            <div class="info">
+              <h4>郑福年</h4>
+              <div class="title">国家级非物质文化遗产传承人</div>
+              <p>第五批国家级非遗项目绿茶制作技艺(紫笋茶制作技艺)代表性传承人，16岁涉足茶业，依据《茶经》复原唐代饼茶与明代蒸青散茶工艺。</p>
+            </div>
+          </div>
+
+          <div class="section-title">📝 传承人手记</div>
+          <div class="quote-box">
+            "紫笋茶是唐代贡茶，我们不仅要传承制作技艺，更要传承那份对品质的追求。每一片茶叶都承载着千年的历史。"
+            <div class="source">—— 郑福年</div>
+          </div>
+
+          <div class="section-title">🎬 技艺复原成果</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>唐代饼茶</strong>：依据《茶经》记载复原唐代蒸青饼茶制作工艺</li>
+            <li><strong>明代蒸青散茶</strong>：复原明代散茶制作技艺</li>
+            <li><strong>传统紫笋茶</strong>：传承14道传统工序制作技艺</li>
+          </ul>
+        `
+      },
+      'doc-tea': {
+        title: '《茶经》',
+        subtitle: '世界第一部茶学专著',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>《茶经》是世界上第一部茶学专著，由唐代陆羽在湖州撰写完成。全书共三卷十章，系统阐述了茶的起源、制作、品饮、器具等知识，奠定了中国茶文化的基础。</p>
+
+          <div class="section-title">📚 内容结构</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>一之源</strong>：阐述茶的起源、性状、品质</li>
+            <li><strong>二之具</strong>：介绍采茶、制茶工具</li>
+            <li><strong>三之造</strong>：讲解茶叶制作方法</li>
+            <li><strong>四之器</strong>：描述茶器种类与用法</li>
+            <li><strong>五之煮</strong>：说明煮茶方法</li>
+            <li><strong>六之饮</strong>：论述饮茶方式</li>
+            <li><strong>七之事</strong>：记载茶史典故</li>
+            <li><strong>八之出</strong>：介绍茶叶产地</li>
+            <li><strong>九之略</strong>：简述省略之法</li>
+            <li><strong>十之图</strong>：绘制茶事挂图</li>
+          </ul>
+
+          <div class="section-title">📍 与湖州的渊源</div>
+          <p>陆羽在湖州生活期间完成《茶经》，湖州是《茶经》的成书之地。书中多次提到湖州的茶叶产地，特别是长兴顾渚紫笋茶，体现了湖州在唐代茶业中的重要地位。</p>
+        `
+      },
+      'doc-local': {
+        title: '湖州茶事方志',
+        subtitle: '地方文献',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>湖州历代地方志中收录了丰富的茶事记载，包括茶叶产地、制作技艺、贡茶历史、茶文化习俗等内容，是研究湖州茶文化的重要资料。</p>
+
+          <div class="doc-card">
+            <h4>《吴兴备志》</h4>
+            <div class="doc-content">
+              "顾渚山，在长兴县西北四十里，产紫笋茶，唐时贡茶之所。"
+            </div>
+            <div class="doc-note">—— 明代《吴兴备志》</div>
+          </div>
+
+          <div class="doc-card">
+            <h4>《长兴县志》</h4>
+            <div class="doc-content">
+              "紫笋茶出顾渚山，色紫而形如笋，故名。每年清明前采摘，为贡品。"
+            </div>
+            <div class="doc-note">—— 清代《长兴县志》</div>
+          </div>
+
+          <div class="doc-card">
+            <h4>《安吉县志》</h4>
+            <div class="doc-content">
+              "白茶，产天荒坪，叶白如玉，味极清醇，为茶中珍品。"
+            </div>
+            <div class="doc-note">—— 清代《安吉县志》</div>
+          </div>
+        `
+      },
+      'doc-zisun': {
+        title: '紫笋茶专题文献',
+        subtitle: '历代诗文记载',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>历代文人墨客留下了大量关于紫笋茶的诗文，展现了紫笋茶在历史上的崇高地位和文化价值。</p>
+
+          <div class="doc-card">
+            <h4>唐·白居易《夜闻贾常州崔湖州茶山境会欢宴》</h4>
+            <div class="doc-content">
+              "遥闻境会茶山夜，珠翠歌钟俱绕身。盘下中分两州界，灯前合作一家春。青娥递舞应争妙，紫笋齐尝各斗新。"
+            </div>
+            <div class="doc-note">描绘了湖州、常州两地在顾渚山举办茶山境会的盛况</div>
+          </div>
+
+          <div class="doc-card">
+            <h4>唐·杜牧《题茶山》</h4>
+            <div class="doc-content">
+              "山实东吴秀，茶称瑞草魁。剖符虽俗吏，修贡亦仙才。"
+            </div>
+            <div class="doc-note">称赞紫笋茶为茶中珍品</div>
+          </div>
+
+          <div class="doc-card">
+            <h4>宋·苏轼《送刘寺丞赴余姚》</h4>
+            <div class="doc-content">
+              "紫笋茶芽出焙香，甘瓜削玉藕丝长。"
+            </div>
+            <div class="doc-note">提及紫笋茶的香气</div>
+          </div>
+        `
+      },
+      'doc-moganshan': {
+        title: '莫干山志十三卷',
+        subtitle: '莫干山地方志',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>《莫干山志》是记录莫干山历史地理、风土人情的珍贵地方志文献，详细记载了莫干山的自然景观、历史沿革、文化遗存等内容。</p>
+
+          <div class="section-title">📜 主要内容</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>地理环境</strong>：莫干山的地理方位、自然景观、气候特点</li>
+            <li><strong>历史沿革</strong>：莫干山的历史变迁、名人足迹</li>
+            <li><strong>人文古迹</strong>：寺庙、碑刻、古建筑等文化遗产</li>
+            <li><strong>风土人情</strong>：当地民俗、特产、生活方式</li>
+          </ul>
+        `
+      },
+      'doc-donglin': {
+        title: '東林山志二十四卷首一卷',
+        subtitle: '东林山志',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>《东林山志》是记载东林山历史文化、寺庙建筑的古籍文献，详细记录了东林山的自然风光、佛教文化、历史古迹等内容。</p>
+
+          <div class="section-title">🏛️ 主要内容</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>寺庙建筑</strong>：东林山古寺庙的建筑沿革、宗教活动</li>
+            <li><strong>山水景观</strong>：东林山的自然风光、名胜古迹</li>
+            <li><strong>文人遗迹</strong>：历代文人墨客在东林山的活动痕迹</li>
+            <li><strong>佛教文化</strong>：东林山的佛教传承、法脉源流</li>
+          </ul>
+        `
+      },
+      'doc-deqing': {
+        title: '德清县新志十四卷',
+        subtitle: '德清地方志',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>《德清县新志》是德清县地方志，记载德清历史沿革、社会经济、文化教育等内容，是研究德清地方历史的重要文献。</p>
+
+          <div class="section-title">📖 主要内容</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>建置沿革</strong>：德清县的历史变迁、行政区划</li>
+            <li><strong>社会经济</strong>：农业、手工业、商业发展情况</li>
+            <li><strong>文化教育</strong>：学校、书院、文化名人</li>
+            <li><strong>风土人情</strong>：民俗、特产、名胜古迹</li>
+          </ul>
+        `
+      },
+      'doc-shichao': {
+        title: '十八家詩鈔二十八卷',
+        subtitle: '古代诗歌选集',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>《十八家诗钞》是清代曾国藩编选的中国古代诗歌选集，共二十八卷，收录了从三国到清代的十八位著名诗人的作品。</p>
+
+          <div class="section-title">📚 收录诗人</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>魏晋南北朝</strong>：曹植、阮籍、陶渊明等</li>
+            <li><strong>唐代</strong>：李白、杜甫、白居易等</li>
+            <li><strong>宋代</strong>：苏轼、黄庭坚、陆游等</li>
+            <li><strong>金元明清</strong>：元好问、高启、吴伟业等</li>
+          </ul>
+        `
+      },
+      'doc-nongzheng': {
+        title: '農政全書六十卷',
+        subtitle: '农业科学巨著',
+        image: 'db-static-base-archive/kdsks_1/大唐贡茶院.png',
+        content: `
+          <p>《农政全书》是明代徐光启编纂的农业科学巨著，全书六十卷，总结了中国古代农业生产经验，是中国古代农学的集大成之作。</p>
+
+          <div class="section-title">🌾 主要内容</div>
+          <ul style="margin-left:20px; color:#555;">
+            <li><strong>农本</strong>：农业在国家中的地位和重要性</li>
+            <li><strong>田制</strong>：土地制度、农田水利</li>
+            <li><strong>农事</strong>：耕作方法、农时安排</li>
+            <li><strong>农器</strong>：农业工具的使用和改进</li>
+            <li><strong>树艺</strong>：种植技术、园艺</li>
+            <li><strong>蚕桑</strong>：养蚕、纺织技术</li>
+            <li><strong>牧养</strong>：畜牧养殖</li>
+            <li><strong>荒政</strong>：灾荒救济措施</li>
+          </ul>
+        `
+      }
+    };
+
+    // 使用事件委托处理所有卡片点击事件
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.info-card');
+      if (card) {
+        const detailId = card.dataset.detail;
+        const data = detailData[detailId];
+        
+        if (data) {
+          document.getElementById('modalImage').src = data.image;
+          document.getElementById('modalTitle').textContent = data.title;
+          document.getElementById('modalSubtitle').textContent = data.subtitle;
+          document.getElementById('modalBody').innerHTML = data.content;
+          document.getElementById('detailOverlay').classList.add('active');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+    });
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('detailOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    });
+
+    document.getElementById('detailOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('detailOverlay')) {
+        document.getElementById('detailOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+
+    const anjiSkillCards = `
+      <div class="info-card" data-detail="anji-skill">
+        <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="安吉白茶制作技艺">
+        <div class="card-body">
+          <h3>制作技艺全流程</h3>
+          <p>安吉白茶制作技艺包括摊青、杀青、理条、烘干等核心工序，每一步都精益求精，确保茶叶品质。</p>
+          <div class="tags">
+            <span class="tag">摊青</span>
+            <span class="tag">杀青</span>
+            <span class="tag">理条</span>
+            <span class="tag">烘干</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="anji-custom">
+        <img src="db-static-base-archive/kdsks_1/溪龙黄杜金叶子景区.png" alt="白茶开采仪式">
+        <div class="card-body">
+          <h3>白茶开采仪式</h3>
+          <p>每年春季举行的白茶开采仪式是安吉重要的民俗活动，展现了当地独特的茶文化习俗。</p>
+          <div class="tags">
+            <span class="tag">开采节</span>
+            <span class="tag">民俗</span>
+            <span class="tag">仪式</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="anji-inheritor">
+        <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="非遗传承人">
+        <div class="card-body">
+          <h3>非遗传承人</h3>
+          <p>陈守彬等国家级传承人致力于安吉白茶制作技艺的传承与创新，培养新一代制茶大师。</p>
+          <div class="tags">
+            <span class="tag">国家级</span>
+            <span class="tag">传承</span>
+            <span class="tag">技艺</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const anjiLiteratureCards = `
+      <div class="info-card" data-detail="anji-lit-1">
+        <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="湖州茶产业">
+        <div class="card-body">
+          <h3>《湖州茶产业》</h3>
+          <p>介绍湖州茶产业发展现状、产业规模、品牌建设等内容。</p>
+          <div class="tags">
+            <span class="tag">产业</span>
+            <span class="tag">经济</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="anji-lit-2">
+        <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="安吉白茶文化苑">
+        <div class="card-body">
+          <h3>《安吉白茶文化苑：论白茶之道 赏白茶文化》</h3>
+          <p>深入探讨白茶文化内涵，展现安吉白茶独特魅力。</p>
+          <div class="tags">
+            <span class="tag">文化</span>
+            <span class="tag">研究</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="anji-lit-3">
+        <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="安吉白茶制作技艺">
+        <div class="card-body">
+          <h3>《安吉白茶制作技艺》</h3>
+          <p>详细介绍安吉白茶制作的每一道工序和技术要点。</p>
+          <div class="tags">
+            <span class="tag">技艺</span>
+            <span class="tag">工艺</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const zisunSkillCards = `
+      <div class="info-card" data-detail="zisun-skill">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶制作技艺">
+        <div class="card-body">
+          <h3>14道传统工序</h3>
+          <p>紫笋茶制作包含采摘、摊青、杀青、揉捻等14道传统工序，工艺繁复，技艺精湛。</p>
+          <div class="tags">
+            <span class="tag">14道工序</span>
+            <span class="tag">传统工艺</span>
+            <span class="tag">贡茶</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-custom">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="贡茶礼俗">
+        <div class="card-body">
+          <h3>唐代贡茶礼俗</h3>
+          <p>紫笋茶自唐大历五年起成为皇家贡茶，形成了独特的贡茶礼俗和祭茶仪式。</p>
+          <div class="tags">
+            <span class="tag">唐代</span>
+            <span class="tag">贡茶</span>
+            <span class="tag">礼俗</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-inheritor">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶传承人">
+        <div class="card-body">
+          <h3>非遗传承人</h3>
+          <p>郑福年等国家级传承人守护紫笋茶传统制作技艺，复原唐代饼茶与明代蒸青散茶工艺。</p>
+          <div class="tags">
+            <span class="tag">国家级</span>
+            <span class="tag">传承</span>
+            <span class="tag">工艺复原</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const zisunLiteratureCards = `
+      <div class="info-card" data-detail="zisun-lit-1">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶的前世今生">
+        <div class="card-body">
+          <h3>《紫笋茶的前世今生》</h3>
+          <p>追溯紫笋茶的历史渊源，展现其从唐代贡茶到现代名茶的发展历程。</p>
+          <div class="tags">
+            <span class="tag">历史</span>
+            <span class="tag">贡茶</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-2">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="茶知识66问">
+        <div class="card-body">
+          <h3>《今天你喝紫笋茶了吗：茶知识66问》</h3>
+          <p>以问答形式普及紫笋茶知识，涵盖种植、制作、品饮等方面。</p>
+          <div class="tags">
+            <span class="tag">科普</span>
+            <span class="tag">问答</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-3">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="长兴紫笋茶文化概览">
+        <div class="card-body">
+          <h3>《长兴紫笋茶文化概览》</h3>
+          <p>全面介绍长兴紫笋茶的文化内涵、历史地位和现代发展。</p>
+          <div class="tags">
+            <span class="tag">文化</span>
+            <span class="tag">概览</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-4">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="长兴紫笋茶制作技艺">
+        <div class="card-body">
+          <h3>《长兴紫笋茶制作技艺》</h3>
+          <p>详细阐述紫笋茶14道传统制作工序的技术要点和工艺流程。</p>
+          <div class="tags">
+            <span class="tag">技艺</span>
+            <span class="tag">工艺</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-5">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶文化书法作品选">
+        <div class="card-body">
+          <h3>《紫笋茶文化书法作品选：第三届中国重阳书画展获奖书画家-张全镇》</h3>
+          <p>收录张全镇等书画家创作的紫笋茶文化主题书法作品。</p>
+          <div class="tags">
+            <span class="tag">书法</span>
+            <span class="tag">艺术</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-6">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="茶香飘紫笋">
+        <div class="card-body">
+          <h3>《茶香飘紫笋》</h3>
+          <p>讲述紫笋茶的故事，展现茶文化的独特魅力。</p>
+          <div class="tags">
+            <span class="tag">故事</span>
+            <span class="tag">文化</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-7">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="长兴记忆——紫笋茶">
+        <div class="card-body">
+          <h3>《长兴记忆——紫笋茶》</h3>
+          <p>记录长兴与紫笋茶相关的历史记忆和文化传承。</p>
+          <div class="tags">
+            <span class="tag">记忆</span>
+            <span class="tag">历史</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-card" data-detail="zisun-lit-8">
+        <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="紫笋茶缘">
+        <div class="card-body">
+          <h3>《紫笋茶缘》</h3>
+          <p>讲述人与紫笋茶之间的不解之缘和动人故事。</p>
+          <div class="tags">
+            <span class="tag">故事</span>
+            <span class="tag">情缘</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('.sub-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.category;
+        const tab = btn.dataset.tab;
+        
+        btn.parentElement.querySelectorAll('.sub-nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const cardGrid = document.getElementById(`${category}-content`);
+        
+        if (category === 'anji') {
+          if (tab === 'literature') {
+            cardGrid.innerHTML = anjiLiteratureCards;
+          } else {
+            cardGrid.innerHTML = anjiSkillCards;
+          }
+        } else if (category === 'zisun') {
+          if (tab === 'literature') {
+            cardGrid.innerHTML = zisunLiteratureCards;
+          } else {
+            cardGrid.innerHTML = zisunSkillCards;
+          }
+        }
+      });
+    });
+
+    const mapData = {
+      'gongchayuan': {
+        title: '大唐贡茶院',
+        location: '📍 长兴县顾渚山',
+        description: '大唐贡茶院位于浙江省湖州市长兴县顾渚山，是中国历史上第一座皇家贡茶院。这里曾是唐代紫笋茶的主要产地和贡茶制作中心。如今，大唐贡茶院已重建为茶文化主题景区，展示贡茶历史与紫笋茶制作技艺，是了解中国贡茶文化的重要场所。',
+        lat: '30.0786',
+        lng: '119.9123'
+      },
+      'baituazuting': {
+        title: '安吉白茶祖庭',
+        location: '📍 安吉县天荒坪镇',
+        description: '安吉白茶祖庭位于浙江省湖州市安吉县天荒坪镇，是安吉白茶的发源地。这里拥有千年古茶树，是白茶文化的重要圣地。每年春季，这里都会举办盛大的白茶开采仪式，吸引众多游客前来感受白茶文化的魅力。',
+        lat: '30.5324',
+        lng: '119.5487'
+      },
+      'songming': {
+        title: '宋茗茶博园',
+        location: '📍 安吉县溪龙乡',
+        description: '宋茗茶博园位于浙江省湖州市安吉县溪龙乡，是集白茶种植、加工、展示于一体的现代化茶博园。这里提供采茶、制茶体验，让游客亲身感受安吉白茶的制作过程，是了解现代白茶产业的理想场所。',
+        lat: '30.4876',
+        lng: '119.6289'
+      },
+      'miaoxisi': {
+        title: '杼山妙喜寺',
+        location: '📍 湖州市吴兴区',
+        description: '杼山妙喜寺位于浙江省湖州市吴兴区，是唐代著名诗僧皎然主持的寺院，也是陆羽编撰《茶经》的地方。这里保留有陆羽相关遗迹，是茶文化朝圣之地，吸引着众多茶文化爱好者前来探访。',
+        lat: '30.8721',
+        lng: '120.1456'
+      }
+    };
+
+    let mapInstance = null;
+
+    function initMap(selectedId) {
+      if (mapInstance) {
+        mapInstance.destroy();
+      }
+      
+      const centerLat = 30.8682;
+      const centerLng = 120.0819;
+      
+      mapInstance = new qq.maps.Map(document.getElementById('mapContainer'), {
+        center: new qq.maps.LatLng(centerLat, centerLng),
+        zoom: 10,
+        mapTypeId: qq.maps.MapTypeId.ROADMAP
+      });
+      
+      const allPoints = [
+        { id: 'gongchayuan', title: '大唐贡茶院', lat: 30.0786, lng: 119.9123 },
+        { id: 'baituazuting', title: '安吉白茶祖庭', lat: 30.5324, lng: 119.5487 },
+        { id: 'songming', title: '宋茗茶博园', lat: 30.4876, lng: 119.6289 },
+        { id: 'miaoxisi', title: '杼山妙喜寺', lat: 30.8721, lng: 120.1456 }
+      ];
+      
+      allPoints.forEach(point => {
+        const marker = new qq.maps.Marker({
+          position: new qq.maps.LatLng(point.lat, point.lng),
+          map: mapInstance,
+          icon: point.id === selectedId 
+            ? new qq.maps.MarkerImage('https://mapapi.qq.com/webapi/staticimage/marker/red_marker.png')
+            : new qq.maps.MarkerImage('https://mapapi.qq.com/webapi/staticimage/marker/blue_marker.png')
+        });
+        
+        const infoWindow = new qq.maps.InfoWindow({
+          content: `<div style="padding:8px;"><strong>${point.title}</strong></div>`,
+          map: point.id === selectedId ? mapInstance : null
+        });
+        
+        qq.maps.event.addListener(marker, 'click', function() {
+          infoWindow.open(mapInstance, marker);
+        });
+        
+        if (point.id === selectedId) {
+          infoWindow.open(mapInstance, marker);
+        }
+      });
+    }
+
+    document.querySelectorAll('.map-point').forEach(point => {
+      point.addEventListener('click', () => {
+        const mapId = point.dataset.map;
+        const data = mapData[mapId];
+        
+        if (data) {
+          document.getElementById('mapModalTitle').textContent = data.title;
+          document.getElementById('mapModalLocation').textContent = data.location;
+          document.getElementById('mapModalDescription').textContent = data.description;
+          setTimeout(() => {
+            initMap(mapId);
+          }, 100);
+          document.getElementById('mapModalOverlay').classList.add('active');
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    document.getElementById('mapModalClose').addEventListener('click', () => {
+      document.getElementById('mapModalOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    });
+
+    document.getElementById('mapModalOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('mapModalOverlay')) {
+        document.getElementById('mapModalOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+  </script>
+</body>
+</html>

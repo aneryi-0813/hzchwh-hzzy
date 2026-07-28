@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI问答 - 湖州茶文化</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Microsoft YaHei', sans-serif; background:#F5F7F3; }
+    
+    .navbar { background:#6B8A6B; padding:15px 0; position:fixed; top:0; width:100%; z-index:100; }
+    .navbar .container { max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; }
+    .navbar .logo { font-size:24px; color:white; font-weight:bold; }
+    .navbar .nav-links { list-style:none; display:flex; gap:30px; }
+    .navbar .nav-links a { color:white; text-decoration:none; font-size:15px; }
+    .navbar .nav-links a.active { border-bottom:2px solid white; padding-bottom:3px; }
+
+    .content { max-width:1000px; margin:0 auto; padding:100px 20px 50px; }
+
+    h1 { color:#6B8A6B; margin-bottom:30px; font-size:32px; text-align:center; }
+
+    .role-selector {
+      display:flex;
+      justify-content:center;
+      gap:25px;
+      margin-bottom:30px;
+      flex-wrap:wrap;
+    }
+
+    .role-card {
+      background:white;
+      padding:20px 30px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:all 0.3s;
+      text-align:center;
+      border:2px solid transparent;
+      box-shadow:0 3px 10px rgba(0,0,0,0.08);
+      min-width:200px;
+    }
+
+    .role-card:hover {
+      transform:translateY(-3px);
+      box-shadow:0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .role-card.active {
+      border-color:#6B8A6B;
+      background:#F0F5F0;
+    }
+
+    .role-avatar {
+      width:70px;
+      height:70px;
+      border-radius:50%;
+      margin:0 auto 15px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:36px;
+      background:linear-gradient(135deg, #8FA88F 0%, #6B8A6B 100%);
+      color:white;
+    }
+
+    .role-card.active .role-avatar {
+      background:linear-gradient(135deg, #6B8A6B 0%, #4A6A4A 100%);
+    }
+
+    .role-name {
+      color:#6B8A6B;
+      font-size:18px;
+      font-weight:bold;
+      margin-bottom:8px;
+    }
+
+    .role-title {
+      color:#888;
+      font-size:13px;
+    }
+
+    .chat-container { background:white; border-radius:15px; overflow:hidden; box-shadow:0 5px 20px rgba(0,0,0,0.1); }
+
+    .chat-header {
+      background:linear-gradient(135deg, #8FA88F 0%, #6B8A6B 100%);
+      padding:25px;
+      display:flex;
+      align-items:center;
+      gap:20px;
+    }
+
+    .chat-header-avatar {
+      width:50px;
+      height:50px;
+      border-radius:50%;
+      background:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+    }
+
+    .chat-header-info h2 {
+      color:white;
+      font-size:18px;
+      margin:0;
+    }
+
+    .chat-header-info p {
+      color:rgba(255,255,255,0.8);
+      font-size:13px;
+      margin:5px 0 0;
+    }
+
+    .chat-messages {
+      height:450px;
+      overflow-y:auto;
+      padding:25px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      background:#FAFBF9;
+    }
+
+    .message {
+      max-width:85%;
+      padding:15px 20px;
+      border-radius:20px;
+      display:flex;
+      gap:12px;
+    }
+
+    .message.user {
+      align-self:flex-end;
+      background:#6B8A6B;
+      color:white;
+      border-radius:20px 20px 5px 20px;
+    }
+
+    .message.bot {
+      align-self:flex-start;
+      background:white;
+      color:#333;
+      border-radius:20px 20px 20px 5px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .message-avatar {
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      flex-shrink:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+    }
+
+    .message.user .message-avatar {
+      background:#4A6A4A;
+      color:white;
+    }
+
+    .message.bot .message-avatar {
+      background:linear-gradient(135deg, #8FA88F 0%, #6B8A6B 100%);
+      color:white;
+    }
+
+    .message-content {
+      flex:1;
+    }
+
+    .message-content p {
+      margin:0;
+      line-height:1.7;
+      font-size:14px;
+    }
+
+    .quick-questions {
+      padding:20px;
+      background:white;
+      border-top:1px solid #E8E8E8;
+    }
+
+    .quick-questions h4 {
+      color:#6B8A6B;
+      margin-bottom:15px;
+      font-size:14px;
+    }
+
+    .quick-tags {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .quick-tag {
+      padding:10px 18px;
+      background:#F5F7F3;
+      border:1px solid #D2DDC8;
+      border-radius:25px;
+      font-size:13px;
+      cursor:pointer;
+      color:#6B8A6B;
+      transition:all 0.3s;
+    }
+
+    .quick-tag:hover {
+      background:#E8F0E8;
+      border-color:#6B8A6B;
+    }
+
+    .chat-input {
+      padding:20px;
+      border-top:1px solid #E8E8E8;
+      display:flex;
+      gap:12px;
+      background:white;
+    }
+
+    .chat-input input {
+      flex:1;
+      padding:14px 20px;
+      border:1px solid #D2DDC8;
+      border-radius:28px;
+      font-size:15px;
+      outline:none;
+      transition:border-color 0.3s;
+    }
+
+    .chat-input input:focus {
+      border-color:#6B8A6B;
+    }
+
+    .chat-input button {
+      padding:14px 30px;
+      background:linear-gradient(135deg, #8FA88F 0%, #6B8A6B 100%);
+      color:white;
+      border:none;
+      border-radius:28px;
+      cursor:pointer;
+      font-size:15px;
+      transition:transform 0.3s;
+    }
+
+    .chat-input button:hover {
+      transform:scale(1.02);
+    }
+
+    .typing-indicator {
+      display:flex;
+      gap:6px;
+      padding:10px 15px;
+    }
+
+    .typing-indicator span {
+      width:8px;
+      height:8px;
+      background:#8FA88F;
+      border-radius:50%;
+      animation:typing 1.4s infinite ease-in-out;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay:0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay:0.4s; }
+
+    @keyframes typing {
+      0%, 80%, 100% { transform:scale(0.6); opacity:0.5; }
+      40% { transform:scale(1); opacity:1; }
+    }
+
+    .welcome-message {
+      text-align:center;
+      padding:30px;
+      color:#888;
+      font-size:15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="container">
+      <div class="logo">湖州茶文化</div>
+      <ul class="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="resource.html">资源中心</a></li>
+        <li><a href="heritage.html">非遗茗典</a></li>
+        <li><a href="culture.html">文化印记</a></li>
+        <li><a href="knowledge.html">知识图谱</a></li>
+        <li><a href="ai.html" class="active">AI问答</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content">
+    <h1>🤖 AI问答</h1>
+
+    <div class="role-selector" id="roleSelector">
+      <div class="role-card active" data-role="guide">
+        <div class="role-avatar">🎭</div>
+        <div class="role-name">湖州茶文化推荐官</div>
+        <div class="role-title">全面了解湖州茶文化</div>
+      </div>
+      <div class="role-card" data-role="chen">
+        <div class="role-avatar">👨‍🌾</div>
+        <div class="role-name">陈守彬</div>
+        <div class="role-title">安吉白茶非遗传承人</div>
+      </div>
+      <div class="role-card" data-role="zheng">
+        <div class="role-avatar">🧑‍🍵</div>
+        <div class="role-name">郑福年</div>
+        <div class="role-title">紫笋茶非遗传承人</div>
+      </div>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-header" id="chatHeader">
+        <div class="chat-header-avatar" id="headerAvatar">🎭</div>
+        <div class="chat-header-info">
+          <h2 id="headerName">湖州茶文化推荐官</h2>
+          <p id="headerTitle">全面了解湖州茶文化</p>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="welcome-message">
+          👋 您好！我是湖州茶文化推荐官，很高兴为您服务。<br/>
+          请选择上方的角色，或者直接向我提问！
+        </div>
+      </div>
+
+      <div class="quick-questions">
+        <h4>💡 快速提问：</h4>
+        <div class="quick-tags" id="quickTags">
+        </div>
+      </div>
+
+      <div class="chat-input">
+        <input type="text" id="user-input" placeholder="请输入您的问题...">
+        <button onclick="sendMessage()">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const roles = {
+      guide: {
+        name: '湖州茶文化推荐官',
+        title: '全面了解湖州茶文化',
+        avatar: '🎭',
+        color: '#6B8A6B',
+        greetings: '您好！我是湖州茶文化推荐官，很高兴为您服务。请问您想了解湖州茶文化的哪些方面呢？',
+        qa: {
+          "湖州有哪些著名的茶叶？": "湖州名茶众多，主要有：长兴紫笋茶（唐代贡茶）、安吉白茶（珍稀白化茶种）、莫干黄芽（历史名茶）。这三大名茶各有特色，紫笋茶以其紫芽笋形闻名，安吉白茶以白化度高著称，莫干黄芽则以清幽香气见长。",
+          "陆羽在湖州做了什么？": "陆羽在湖州杼山隐居期间，完成了世界第一部茶学专著《茶经》。他与皎然等文人雅士交游，共同推动了湖州茶文化的发展，使湖州成为中国茶文化的重要发源地之一。",
+          "大唐贡茶院是什么？": "大唐贡茶院位于长兴顾渚山，是唐代专为皇室生产贡茶的机构，也是中国历史上规模最大的皇家茶厂。这里生产的紫笋茶是唐代贡茶中的珍品，深受皇室喜爱。",
+          "湖州的茶俗有哪些？": "湖州茶俗丰富多彩，最具特色的是\"三道茶\"待客礼：第一道甜茶（糯米糖茶）、第二道咸茶（烘豆茶）、第三道清茶（绿茶），寓意人生先甜后苦再回味。此外还有白茶开采仪式、紫笋茶祭茶等传统习俗。",
+          "《茶经》对中国茶文化有什么影响？": "《茶经》是世界上第一部茶学专著，系统总结了唐代及以前的茶学知识，奠定了中国茶道的理论基础。它不仅影响了中国茶文化的发展，也对日本茶道等东亚茶文化产生了深远影响。",
+          "湖州茶文化旅游有哪些景点？": "湖州茶文化旅游景点众多，主要包括：大唐贡茶院、安吉白茶基地、杼山文化园、陆羽古道、宋茗茶博园、溪龙黄杜金叶子景区等，是体验中国茶文化的绝佳去处。"
+        }
+      },
+      chen: {
+        name: '陈守彬',
+        title: '安吉白茶非遗传承人',
+        avatar: '👨‍🌾',
+        color: '#2ECC71',
+        greetings: '你好！我是陈守彬，国家级非物质文化遗产安吉白茶手工炒制技艺传承人。很高兴能和您聊聊安吉白茶的故事。',
+        qa: {
+          "安吉白茶的制作工艺有哪些步骤？": "安吉白茶的传统制作工艺主要包括：采摘、摊青、杀青、理条、烘干等步骤。其中杀青是关键环节，需要控制好温度和时间，既要破坏酶的活性，又要保持茶叶的色泽和香气。",
+          "安吉白茶为什么叫\"白茶\"？": "安吉白茶虽然名字叫白茶，但实际上是绿茶。它之所以叫白茶，是因为其茶树品种为白叶一号，春季气温较低时，嫩叶会呈现出玉白色，这是一种独特的白化现象，也是安吉白茶的标志性特征。",
+          "安吉白茶的最佳采摘时间是什么时候？": "安吉白茶的采摘时间非常讲究，一般在清明节前后，当茶树新芽长到一芽一叶或一芽二叶时采摘最佳。这个时期的茶叶氨基酸含量最高，口感最为鲜爽。",
+          "如何辨别正宗的安吉白茶？": "正宗安吉白茶具有\"白、香、鲜、爽\"四大特点：干茶色泽翠绿间白，汤色杏绿明亮，香气清高持久，滋味鲜爽甘醇。购买时要注意选择有地理标志保护产品认证的品牌。",
+          "安吉白茶的保存方法是什么？": "安吉白茶属于绿茶，保存时要注意防潮、避光、密封、防异味。最好放在冰箱冷藏，温度控制在0-5℃，这样可以较好地保持茶叶的新鲜度和香气。",
+          "作为非遗传承人，您对安吉白茶的未来有什么期望？": "作为传承人，我希望安吉白茶能够在传承传统工艺的基础上不断创新，让更多人了解和喜爱这一珍稀茶种。同时，也希望通过我们的努力，让安吉白茶走向更广阔的世界舞台。"
+        }
+      },
+      zheng: {
+        name: '郑福年',
+        title: '紫笋茶非遗传承人',
+        avatar: '🧑‍🍵',
+        color: '#F39C12',
+        greetings: '您好！我是郑福年，紫笋茶制作技艺国家级非物质文化遗产传承人。欢迎您来了解紫笋茶的千年传承。',
+        qa: {
+          "紫笋茶的历史有多久？": "紫笋茶的历史可以追溯到唐代，距今已有1200多年。自唐广德年间起，紫笋茶就被选为贡茶，成为皇室御用珍品，在唐代享有\"茶中第一\"的美誉。",
+          "紫笋茶为什么叫\"紫笋\"？": "紫笋茶因其鲜芽呈紫色、形如竹笋而得名。每年清明前后，当茶树新芽刚刚萌发时，芽头呈现出独特的紫色，形状像竹笋一样挺拔，非常美观。",
+          "紫笋茶的制作技艺有什么独特之处？": "紫笋茶采用传统手工制作技艺，共有14道工序，包括采摘、摊青、杀青、揉捻、初烘、复烘等。每一道工序都需要精湛的技艺和丰富的经验，才能制作出品质优良的紫笋茶。",
+          "紫笋茶和其他茶叶有什么区别？": "紫笋茶最大的特点是其独特的品质风格：外形紧结匀整，色泽绿润带紫；香气清高持久，带有兰花香；滋味鲜爽回甘，汤色清澈明亮。这些特点使其在中国名茶中独树一帜。",
+          "顾渚山为什么适合种茶？": "顾渚山位于长兴县，这里气候温润，雨量充沛，土壤肥沃，云雾缭绕，非常适合茶树生长。唐代茶圣陆羽曾在此考察，并将其列为茶叶种植的理想之地。",
+          "作为紫笋茶传承人，您最看重什么？": "作为传承人，我最看重的是对传统技艺的传承和发扬。紫笋茶不仅是一种茶叶，更是一种文化传承。我希望通过我们这一代人的努力，让紫笋茶的制作技艺能够代代相传，让更多人了解和品味这一历史名茶。"
+        }
+      }
+    };
+
+    let currentRole = 'guide';
+
+    document.querySelectorAll('.role-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        currentRole = card.dataset.role;
+        
+        const role = roles[currentRole];
+        document.getElementById('headerAvatar').textContent = role.avatar;
+        document.getElementById('headerName').textContent = role.name;
+        document.getElementById('headerTitle').textContent = role.title;
+        
+        loadQuickTags();
+        clearMessages();
+        addMessage(role.greetings, 'bot');
+      });
+    });
+
+    function loadQuickTags() {
+      const tagsContainer = document.getElementById('quickTags');
+      const role = roles[currentRole];
+      const questions = Object.keys(role.qa);
+      
+      tagsContainer.innerHTML = '';
+      questions.forEach(q => {
+        const tag = document.createElement('div');
+        tag.className = 'quick-tag';
+        tag.textContent = q;
+        tag.onclick = () => sendQuestion(q);
+        tagsContainer.appendChild(tag);
+      });
+    }
+
+    function clearMessages() {
+      const messages = document.getElementById('chat-messages');
+      messages.innerHTML = '';
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('user-input');
+      const question = input.value.trim();
+      if (!question) return;
+
+      addMessage(question, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        addTypingIndicator();
+        setTimeout(() => {
+          removeTypingIndicator();
+          const response = getResponse(question);
+          addMessage(response, 'bot');
+        }, 1500);
+      }, 300);
+    }
+
+    function sendQuestion(question) {
+      document.getElementById('user-input').value = question;
+      sendMessage();
+    }
+
+    function getResponse(question) {
+      const role = roles[currentRole];
+      return role.qa[question] || "感谢您的提问！关于" + role.name + "的更多信息，欢迎继续提问。";
+    }
+
+    function addMessage(text, type) {
+      const messages = document.getElementById('chat-messages');
+      const message = document.createElement('div');
+      message.className = 'message ' + type;
+
+      const role = roles[currentRole];
+      const avatar = type === 'user' ? '👤' : role.avatar;
+
+      message.innerHTML = `
+        <div class="message-avatar">${avatar}</div>
+        <div class="message-content">
+          <p>${text}</p>
+        </div>
+      `;
+
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+      const messages = document.getElementById('chat-messages');
+      const indicator = document.createElement('div');
+      indicator.className = 'message bot typing';
+      const role = roles[currentRole];
+      indicator.innerHTML = `
+        <div class="message-avatar">${role.avatar}</div>
+        <div class="message-content">
+          <div class="typing-indicator"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      messages.appendChild(indicator);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const typing = document.querySelector('.typing');
+      if (typing) typing.remove();
+    }
+
+    document.getElementById('user-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    loadQuickTags();
+  </script>
+</body>
+</html>

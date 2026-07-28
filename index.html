@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>湖州茶文化主题文献知识服务平台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 导航栏 -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="logo">湖州茶文化</div>
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">首页</a></li>
+          <li><a href="resource.html">资源中心</a></li>
+          <li><a href="heritage.html">非遗茗典</a></li>
+          <li><a href="culture.html">文化印记</a></li>
+          <li><a href="knowledge.html">知识图谱</a></li>
+          <li><a href="ai.html">AI问答</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Hero区 -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1>湖州茶文化主题文献知识服务平台</h1>
+        <p>探索湖州悠久的茶文化历史与传承</p>
+        <div class="search-container">
+          <div class="search-tabs">
+            <button class="active" onclick="toggleSearchTab('normal')">普通检索</button>
+            <button onclick="toggleSearchTab('advanced')">高级检索</button>
+          </div>
+          <div class="search-box">
+            <input type="text" id="search-input" placeholder="输入茶文献、非遗项目、湖州名茶关键词...">
+            <button class="search-btn" onclick="handleSearch()">检索</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 非遗茗典 -->
+    <section class="heritage-section">
+      <div class="container">
+        <h2>非遗茗典</h2>
+        <div class="heritage-cards">
+          <div class="card">
+            <div class="card-content">
+              <h3>安吉白茶</h3>
+              <p>安吉白茶是浙江省湖州市安吉县特产，国家地理标志产品。安吉白茶属绿茶类，因其鲜叶呈白色而得名，具有独特的口感和香气。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/anjibaicha.png" alt="安吉白茶" class="card-image">
+          </div>
+          <div class="card">
+            <div class="card-content">
+              <h3>长兴紫笋茶</h3>
+              <p>长兴紫笋茶是浙江省湖州市长兴县特产，历史悠久，始于唐代，是中国传统名茶之一。紫笋茶色泽翠绿，香气清高，滋味鲜爽。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/changxingcha.png" alt="长兴紫笋茶" class="card-image">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 文化印记 -->
+    <section class="culture-section">
+      <div class="container">
+        <h2>文化印记</h2>
+        <div class="culture-cards">
+          <div class="card">
+            <div class="card-content">
+              <h3>溪龙黄杜金叶子景区</h3>
+              <p>溪龙黄杜金叶子景区是安吉白茶的核心产区，以其优美的茶园风光和丰富的茶文化体验而闻名。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/溪龙黄杜金叶子景区.png" alt="溪龙黄杜金叶子景区" class="card-image">
+          </div>
+          <div class="card">
+            <div class="card-content">
+              <h3>杼山文化园</h3>
+              <p>杼山文化园位于湖州，是唐代著名诗人颜真卿任湖州刺史时的活动场所，与茶文化有着深厚的历史渊源。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/杼山文化园.png" alt="杼山文化园" class="card-image">
+          </div>
+          <div class="card">
+            <div class="card-content">
+              <h3>陆羽古道</h3>
+              <p>陆羽古道是唐代茶圣陆羽曾经走过的路线，沿途风景秀丽，是体验湖州茶文化历史的重要路径。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/陆羽古道.png" alt="陆羽古道" class="card-image">
+          </div>
+          <div class="card">
+            <div class="card-content">
+              <h3>安吉宋茗茶博园</h3>
+              <p>安吉宋茗茶博园是集白茶种植、加工、展示、体验于一体的综合性茶文化园区。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/安吉宋茗茶博园.png" alt="安吉宋茗茶博园" class="card-image">
+          </div>
+          <div class="card">
+            <div class="card-content">
+              <h3>大唐贡茶院</h3>
+              <p>大唐贡茶院位于长兴顾渚山，是唐代专为皇室生产贡茶的场所，是中国茶文化史上的重要遗迹。</p>
+            </div>
+            <img src="db-static-base-archive/kdsks_1/大唐贡茶院.png" alt="大唐贡茶院" class="card-image">
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function handleSearch() {
+      var keyword = document.getElementById('search-input').value.trim();
+      if (keyword) {
+        window.location.href = 'resource.html?search=' + encodeURIComponent(keyword);
+      }
+    }
+
+    document.getElementById('search-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        handleSearch();
+      }
+    });
+
+    function toggleSearchTab(tab) {
+      var tabs = document.querySelectorAll('.search-tabs button');
+      tabs.forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

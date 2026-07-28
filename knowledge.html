@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>湖州茶文化知识图谱</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #f5f7f3 0%, #e8f0e8 100%); min-height: 100vh; }
+        .navbar { background: #6B8A6B; padding: 15px 0; position: fixed; top: 0; width: 100%; z-index: 100; }
+        .navbar .container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .navbar .logo { font-size: 24px; color: white; font-weight: bold; }
+        .navbar .nav-links { list-style: none; display: flex; gap: 30px; }
+        .navbar .nav-links a { color: white; text-decoration: none; font-size: 15px; }
+        .navbar .nav-links a.active { border-bottom: 2px solid white; padding-bottom: 3px; }
+        .main-content { max-width: 1400px; margin: 0 auto; padding: 100px 20px 50px; }
+        .page-title { color: #6B8A6B; font-size: 32px; text-align: center; margin-bottom: 30px; }
+        .content-wrapper { display: flex; gap: 20px; }
+        .graph-container { flex: 1; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); height: 650px; }
+        .graph-container h3 { color: #6B8A6B; margin-bottom: 15px; font-size: 18px; }
+        #graph-container { width: 100%; height: 580px; border: 1px solid #E8F0E8; border-radius: 8px; background: #fafdfa; }
+        .sidebar { width: 320px; display: flex; flex-direction: column; gap: 20px; }
+        .panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .panel h3 { color: #6B8A6B; margin-bottom: 15px; font-size: 18px; border-bottom: 2px solid #E8F0E8; padding-bottom: 10px; }
+        .detail-item { margin-bottom: 12px; }
+        .detail-label { font-weight: bold; color: #6B8A6B; display: block; margin-bottom: 4px; font-size: 13px; }
+        .detail-value { color: #666; font-size: 14px; line-height: 1.6; }
+        .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .legend-color { width: 16px; height: 16px; border-radius: 50%; }
+        .legend-text { font-size: 13px; color: #666; }
+        .filter-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+        .filter-btn { padding: 6px 14px; border: 1px solid #6B8A6B; background: white; color: #6B8A6B; border-radius: 16px; cursor: pointer; font-size: 13px; transition: all 0.3s; }
+        .filter-btn:hover, .filter-btn.active { background: #6B8A6B; color: white; }
+        .loading { text-align: center; padding: 50px; color: #6B8A6B; }
+        .api-status { font-size: 12px; color: #999; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="container">
+            <div class="logo">湖州茶文化</div>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="resource.html">资源中心</a></li>
+                <li><a href="heritage.html">非遗茗典</a></li>
+                <li><a href="culture.html">文化印记</a></li>
+                <li><a href="knowledge.html" class="active">知识图谱</a></li>
+                <li><a href="ai.html">AI问答</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">🍵 湖州茶文化知识图谱</h1>
+        <div class="content-wrapper">
+            <div class="graph-container">
+                <h3>知识图谱可视化 - 中心：陆羽</h3>
+                <div id="graph-container"></div>
+                <div class="api-status" id="api-status"></div>
+            </div>
+            <div class="sidebar">
+                <div class="panel">
+                    <h3>节点详情</h3>
+                    <div id="detail-panel">
+                        <div class="detail-item">
+                            <span class="detail-label">提示</span>
+                            <span class="detail-value">点击图谱中的节点查看详细信息</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>节点类型图例</h3>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span class="legend-text">核心人物（陆羽）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <span class="legend-text">人物</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span class="legend-text">机构</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f39c12;"></div>
+                        <span class="legend-text">事件</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <span class="legend-text">地名</span>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>筛选显示</h3>
+                    <div class="filter-buttons" id="filter-buttons">
+                        <button class="filter-btn active" data-type="all">全部</button>
+                        <button class="filter-btn" data-type="人物">人物</button>
+                        <button class="filter-btn" data-type="机构">机构</button>
+                        <button class="filter-btn" data-type="事件">事件</button>
+                        <button class="filter-btn" data-type="地名">地名</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@antv/g6@4.8.23/dist/g6.min.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3001/api/graph';
+        
+        const NODE_COLORS = {
+            '核心人物': '#e74c3c',
+            '人物': '#3498db',
+            '机构': '#2ecc71',
+            '事件': '#f39c12',
+            '地名': '#9b59b6'
+        };
+
+        const NODE_SIZES = {
+            '核心人物': 60,
+            '人物': 35,
+            '机构': 40,
+            '事件': 30,
+            '地名': 40
+        };
+
+        let graph = null;
+        let currentData = null;
+
+        function getNodeColor(type) {
+            return NODE_COLORS[type] || '#3498db';
+        }
+
+        function getNodeSize(type) {
+            return NODE_SIZES[type] || 30;
+        }
+
+        function generateStaticData() {
+            const nodes = [];
+            const edges = [];
+
+            nodes.push({
+                id: 'R001',
+                label: '陆羽',
+                type: '核心人物',
+                description: '世称茶圣，隐居湖州杼山，编撰《茶经》，开创中华茶道体系',
+                era: '唐代',
+                birth: '733',
+                native: '复州竟陵',
+                org: '湖州杼山茶院'
+            });
+
+            const people = [
+                { id: 'R002', name: '皎然', era: '唐代', org: '杼山妙喜寺', desc: '唐代诗僧、茶僧，深耕湖州茶道，创作大量茶诗，弘扬禅茶文化' },
+                { id: 'R003', name: '张全镇', era: '当代', org: '长兴紫笋茶文化书画院', desc: '茶文化书画家，深耕紫笋茶主题创作，获重阳书画展奖项' },
+                { id: 'R004', name: '茶砚居士', era: '当代', org: '湖州陆羽茶文化研究会', desc: '湖州茶文化研究者，专注《茶经》文献整理与地方茶史考据' },
+                { id: 'R005', name: '茗清女史', era: '当代', org: '安吉白茶文化苑', desc: '白茶文化研究员，研究安吉白茶制作技艺与产业发展' },
+                { id: 'R006', name: '顾渚山人', era: '当代', org: '长兴非遗保护中心', desc: '紫笋茶非遗传承人，掌握长兴紫笋茶传统制作技艺' },
+                { id: 'R007', name: '沈吴兴', era: '现代', org: '湖州文史研究室', desc: '湖州茶俗整理学者，编撰地方茶俗、茶文地方文献' },
+                { id: 'R008', name: '陆苕溪', era: '当代', org: '德清茶文化研究中心', desc: '德清茶文化研究者，梳理莫干黄芽地方茶业历史' },
+                { id: 'R009', name: '释禅茶', era: '唐代', org: '湖州古刹茶事堂', desc: '唐代禅茶践行者，辅佐皎然推广湖州禅茶礼仪' },
+                { id: 'R010', name: '叶鸿渐', era: '当代', org: '湖州茶文化研究院', desc: '陆羽文化研究学者，主编陆羽诞辰纪念文集' }
+            ];
+
+            people.forEach(p => {
+                nodes.push({
+                    id: p.id,
+                    label: p.name,
+                    type: '人物',
+                    description: p.desc,
+                    era: p.era,
+                    org: p.org
+                });
+                edges.push({ source: 'R001', target: p.id, relationship: '好友/同好' });
+            });
+
+            const orgs = [
+                { id: 'J001', name: '湖州陆羽茶文化研究会', addr: '湖州市吴兴区', desc: '专注陆羽文化、湖州茶文化研究、书画创作与学术交流' },
+                { id: 'J002', name: '安吉白茶文化苑', addr: '湖州市安吉县', desc: '集白茶研究、文化展示、品饮体验于一体的白茶文化基地' },
+                { id: 'J003', name: '长兴紫笋茶文化书画院', addr: '湖州市长兴县', desc: '聚焦紫笋茶主题书画、书法创作与赛事展览' },
+                { id: 'J004', name: '长兴非遗保护中心', addr: '湖州市长兴县', desc: '负责紫笋茶制作技艺等茶文化非遗项目保护与传承' },
+                { id: 'J005', name: '德清茶文化研究中心', addr: '湖州市德清县', desc: '深耕德清茶史、莫干黄芽、地方茶礼文化研究' },
+                { id: 'J011', name: '江南禅茶研究院', addr: '湖州市妙喜寺片区', desc: '挖掘唐代皎然禅茶文化，传承湖州禅茶礼仪' },
+                { id: 'J032', name: '湖州妙喜寺古茶堂', addr: '湖州市杼山', desc: '唐代皎然修行地，传统禅茶修习与古法饮茶传承' }
+            ];
+
+            orgs.forEach(o => {
+                nodes.push({
+                    id: o.id,
+                    label: o.name,
+                    type: '机构',
+                    address: o.addr,
+                    description: o.desc
+                });
+                if (o.id === 'J001' || o.id === 'J011' || o.id === 'J032') {
+                    edges.push({ source: 'R001', target: o.id, relationship: '相关机构' });
+                }
+            });
+
+            const events = [
+                { id: 'S001', name: '湖州茶文化十年发展梳理总结', time: '2011-2020', desc: '系统梳理十年间湖州茶产业、茶文化、茶文旅发展成果' },
+                { id: 'S003', name: '第十届国际茶文化研讨会暨长兴首届陆羽茶文化节', time: '2012', desc: '汇聚全国茶学者，开展学术研讨、文化展演' },
+                { id: 'S004', name: '陆羽诞生1270周年系列茶文化纪念活动', time: '2013', desc: '开展祭祀、研讨、展览，弘扬茶圣文化' },
+                { id: 'S007', name: '皎然诞辰1300周年全国茶文化纪念研讨活动', time: '2020', desc: '研讨禅茶文化，传承皎然茶道思想' },
+                { id: 'S018', name: '第三届中国重阳茶文化书画作品展评', time: '2021', desc: '聚焦紫笋茶文化书法创作' }
+            ];
+
+            events.forEach(e => {
+                nodes.push({
+                    id: e.id,
+                    label: e.name,
+                    type: '事件',
+                    time: e.time,
+                    description: e.desc
+                });
+                if (e.id === 'S003' || e.id === 'S004') {
+                    edges.push({ source: 'R001', target: e.id, relationship: '纪念活动' });
+                }
+            });
+
+            const places = [
+                { id: 'D001', name: '湖州市', level: '地级市', desc: '唐代为吴兴郡，陆羽隐居著书，千年茶文化核心属地' },
+                { id: 'D002', name: '吴兴区', level: '市辖区', desc: '古属乌程，杼山所在地，陆羽《茶经》核心编撰地' },
+                { id: 'D003', name: '长兴县', level: '县', desc: '唐代顾渚山贡茶产地，首届陆羽茶文化节举办地' },
+                { id: 'D004', name: '安吉县', level: '县', desc: '中国白茶核心产区，安吉白茶文化发源地' },
+                { id: 'D005', name: '德清县', level: '县', desc: '皎然修行属地，莫干黄芽产地，浙北传统茶礼传承地' },
+                { id: 'D006', name: '杼山', level: '村级文旅地标', desc: '唐代陆羽墓葬遗址、皎然妙喜寺所在地' },
+                { id: 'D007', name: '顾渚山', level: '乡村名山', desc: '唐代皇家紫笋贡茶基地，长兴紫笋茶文化核心圣地' },
+                { id: 'D010', name: '妙喜寺遗址', level: '古迹地标', desc: '唐代诗僧皎然修行弘法之地，湖州禅茶文化发源地' }
+            ];
+
+            places.forEach(p => {
+                nodes.push({
+                    id: p.id,
+                    label: p.name,
+                    type: '地名',
+                    level: p.level,
+                    description: p.desc
+                });
+                if (p.id === 'D001' || p.id === 'D002' || p.id === 'D006' || p.id === 'D010') {
+                    edges.push({ source: 'R001', target: p.id, relationship: '相关地点' });
+                }
+            });
+
+            edges.push({ source: 'R002', target: 'J011', relationship: '相关机构' });
+            edges.push({ source: 'R002', target: 'J032', relationship: '相关机构' });
+            edges.push({ source: 'R002', target: 'D010', relationship: '相关地点' });
+            edges.push({ source: 'R002', target: 'S007', relationship: '相关事件' });
+            edges.push({ source: 'R003', target: 'J003', relationship: '相关机构' });
+            edges.push({ source: 'R003', target: 'S018', relationship: '相关事件' });
+            edges.push({ source: 'R004', target: 'J001', relationship: '相关机构' });
+            edges.push({ source: 'R005', target: 'J002', relationship: '相关机构' });
+            edges.push({ source: 'R006', target: 'J004', relationship: '相关机构' });
+            edges.push({ source: 'R008', target: 'J005', relationship: '相关机构' });
+            edges.push({ source: 'R009', target: 'J032', relationship: '相关机构' });
+            edges.push({ source: 'D007', target: 'D003', relationship: '位于' });
+            edges.push({ source: 'D006', target: 'D002', relationship: '位于' });
+            edges.push({ source: 'D010', target: 'D006', relationship: '位于' });
+
+            return { nodes, edges };
+        }
+
+        function renderDetailPanel(node) {
+            const detailContainer = document.getElementById('detail-panel');
+            if (!node) {
+                detailContainer.innerHTML = `
+                    <div class="detail-item">
+                        <span class="detail-label">提示</span>
+                        <span class="detail-value">点击图谱中的节点查看详细信息</span>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="detail-item">
+                    <span class="detail-label">名称</span>
+                    <span class="detail-value">${node.label}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">类型</span>
+                    <span class="detail-value">${node.type}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">描述</span>
+                    <span class="detail-value">${node.description || '暂无描述'}</span>
+                </div>
+            `;
+
+            if (node.era) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">时代</span>
+                        <span class="detail-value">${node.era}</span>
+                    </div>
+                `;
+            }
+            if (node.birth) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">出生年</span>
+                        <span class="detail-value">${node.birth}</span>
+                    </div>
+                `;
+            }
+            if (node.native) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">籍贯</span>
+                        <span class="detail-value">${node.native}</span>
+                    </div>
+                `;
+            }
+            if (node.org) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">任职机构</span>
+                        <span class="detail-value">${node.org}</span>
+                    </div>
+                `;
+            }
+            if (node.address) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">地址</span>
+                        <span class="detail-value">${node.address}</span>
+                    </div>
+                `;
+            }
+            if (node.time) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">时间</span>
+                        <span class="detail-value">${node.time}</span>
+                    </div>
+                `;
+            }
+            if (node.level) {
+                html += `
+                    <div class="detail-item">
+                        <span class="detail-label">行政层级</span>
+                        <span class="detail-value">${node.level}</span>
+                    </div>
+                `;
+            }
+
+            detailContainer.innerHTML = html;
+        }
+
+        function handleFilterChange(type) {
+            if (!graph || !currentData) return;
+
+            const allNodes = graph.getNodes();
+            
+            allNodes.forEach(node => {
+                const model = node.getModel();
+                if (type === 'all') {
+                    graph.showItem(node);
+                } else {
+                    if (model.data.type === type || model.data.type === '核心人物') {
+                        graph.showItem(node);
+                    } else {
+                        graph.hideItem(node);
+                    }
+                }
+            });
+        }
+
+        function renderGraph(data) {
+            currentData = data;
+            const container = document.getElementById('graph-container');
+            
+            const graphNodes = data.nodes.map(node => ({
+                id: node.id,
+                label: node.label,
+                type: node.type,
+                data: node,
+                size: getNodeSize(node.type),
+                style: {
+                    fill: getNodeColor(node.type),
+                    stroke: '#fff',
+                    lineWidth: 2
+                },
+                labelCfg: {
+                    style: {
+                        fill: '#333',
+                        fontSize: node.type === '核心人物' ? 16 : 12
+                    }
+                }
+            }));
+
+            const graphEdges = data.edges.map((edge, idx) => ({
+                id: `edge-${idx}`,
+                source: edge.source,
+                target: edge.target,
+                label: edge.relationship || '',
+                type: 'line',
+                style: {
+                    stroke: '#ccc',
+                    lineWidth: 1.5
+                },
+                labelCfg: {
+                    autoRotate: true,
+                    style: {
+                        fill: '#666',
+                        fontSize: 10,
+                        background: {
+                            fill: '#fff',
+                            padding: [2, 4, 2, 4],
+                            radius: 2
+                        }
+                    }
+                }
+            }));
+
+            if (graph) {
+                graph.destroy();
+            }
+
+            graph = new G6.Graph({
+                container: 'graph-container',
+                width: container.offsetWidth,
+                height: 580,
+                modes: {
+                    default: ['drag-canvas', 'zoom-canvas', 'drag-node', 'click-select']
+                },
+                defaultNode: {
+                    type: 'circle',
+                    size: 30
+                },
+                defaultEdge: {
+                    type: 'line',
+                    style: {
+                        stroke: '#ccc',
+                        lineWidth: 1.5
+                    }
+                },
+                layout: {
+                    type: 'force',
+                    preventOverlap: true,
+                    nodeSize: 60,
+                    edgeStrength: 0.5,
+                    alphaDecay: 0.01,
+                    forceSimulation: null,
+                    enableMassForce: true,
+                    linkDistance: 150,
+                    nodeStrength: -30,
+                    edgeStrength: 0.5
+                }
+            });
+
+            graph.on('node:click', (e) => {
+                const node = e.item;
+                const model = node.getModel();
+                renderDetailPanel(model.data);
+            });
+
+            graph.on('node:mouseenter', () => {
+                graph.get('canvas').set('cursor', 'pointer');
+            });
+            graph.on('node:mouseleave', () => {
+                graph.get('canvas').set('cursor', 'default');
+            });
+
+            graph.data({ nodes: graphNodes, edges: graphEdges });
+            graph.render();
+        }
+
+        async function initApp() {
+            const apiStatus = document.getElementById('api-status');
+            let data = null;
+            let usingAPI = false;
+
+            try {
+                apiStatus.textContent = '正在连接API...';
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    data = await response.json();
+                    usingAPI = true;
+                    apiStatus.textContent = '✅ API服务已连接';
+                }
+            } catch (e) {
+                apiStatus.textContent = '⚠️ 使用静态数据 (请启动后端服务)';
+            }
+
+            if (!data) {
+                data = generateStaticData();
+            }
+
+            renderGraph(data);
+
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const type = btn.dataset.type;
+                    handleFilterChange(type);
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
